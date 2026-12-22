@@ -45,6 +45,9 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
+          # Lets checkout fetch a fork's commit. Safe only while no step runs, builds or installs
+          # anything from this checkout.
+          allow-unsafe-pr-checkout: true
       - uses: tinwright/actions/private-data-guard@main
         with:
           patterns: ${{ secrets.PRIVATE_DATA_PATTERNS }}
@@ -55,6 +58,10 @@ line, matched case-insensitively. Blank lines and lines starting with `#` are sk
 Dependabot secret too, since Dependabot's pull requests can't read Actions secrets. While a
 repository is private on GitHub Free it can't read organization secrets, so set it on each
 repository.
+
+On a public repository, GitHub blocks `pull_request_target` until an Actions policy allows it, and the
+run ends in `startup_failure`. In Settings > Actions > Policies, add an active policy for the workflow
+file `.github/workflows/guard.yml` that allows the events `pull_request_target` and `push`.
 
 | Input | Default | |
 |---|---|---|

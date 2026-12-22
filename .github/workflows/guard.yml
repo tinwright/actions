@@ -20,6 +20,10 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
+          # checkout refuses a fork's commit under pull_request_target unless told it's safe. It is
+          # here because nothing checked out is ever run: the guard only searches it with git and
+          # grep. Never add a step that runs, builds or installs anything from this checkout.
+          allow-unsafe-pr-checkout: true
       - uses: tinwright/actions/private-data-guard@main
         with:
           patterns: ${{ secrets.PRIVATE_DATA_PATTERNS }}
